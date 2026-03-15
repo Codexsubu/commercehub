@@ -1,6 +1,8 @@
 package com.incture.commercehub.entity;
 
-public enum OrderStatus {  // ✅ change to enum
+
+//Fixed  roles
+public enum OrderStatus {  
     PLACED,
     SHIPPED,
     DELIVERED,

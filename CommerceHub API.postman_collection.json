@@ -13,24 +13,87 @@
         {
           "name": "Register User",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Harry\",\r\n    \"email\": \"harry@gmail.com\",\r\n    \"password\": \"harry123\"\r\n}\r\n\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/users/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Login User",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"john@gmail.com\",\r\n    \"password\": \"newpass123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/users/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "users",
+                "login"
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Delete User (Admin)",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NzM0NzAxNTcsImV4cCI6MTc3MzU1NjU1N30.AQMMp0xx3KZ-QUMd2Z-QKE-hKdAjiyrQcEAYvUsheBM",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/users/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "users",
+                "2"
+              ]
+            }
           },
           "response": []
         }
@@ -42,8 +105,35 @@
         {
           "name": "Add Product (Admin Only) Copy",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NzM0NzAxNTcsImV4cCI6MTc3MzU1NjU1N30.AQMMp0xx3KZ-QUMd2Z-QKE-hKdAjiyrQcEAYvUsheBM",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "\r\n{\"name\": \"Sony Headphones\",\"description\": \"Wireless noise cancelling headphones\",\"price\": 15000.0,\"stock\": 75,\"category\": \"Electronics\",\"imageUrl\": \"https://example.com/sony-headphones.jpg\",\"rating\": 4.7}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products"
+              ]
+            }
           },
           "response": []
         },
@@ -51,7 +141,19 @@
           "name": "get product",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products"
+              ]
+            }
           },
           "response": []
         },
@@ -59,7 +161,29 @@
           "name": "pagination",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/products?page=0&size=2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -67,23 +191,83 @@
           "name": "product by ID",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/products/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "2"
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Update Product (Admin Only)",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NzM0NzAxNTcsImV4cCI6MTc3MzU1NjU1N30.AQMMp0xx3KZ-QUMd2Z-QKE-hKdAjiyrQcEAYvUsheBM",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"iPhone 15 Pro\",\r\n    \"description\": \"Latest Apple iPhone Pro Version\",\r\n    \"price\": 90000.0,\r\n    \"stock\": 80,\r\n    \"category\": \"Electronics\",\r\n    \"imageUrl\": \"https://example.com/iphone15pro.jpg\",\r\n    \"rating\": 4.8\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Delete product(Admin Only)",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NzM0NzAxNTcsImV4cCI6MTc3MzU1NjU1N30.AQMMp0xx3KZ-QUMd2Z-QKE-hKdAjiyrQcEAYvUsheBM",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/products/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "products",
+                "2"
+              ]
+            }
           },
           "response": []
         },
@@ -129,24 +313,119 @@
         {
           "name": "Add Product to Cart",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/cart/add/4?userId=1&quantity=3\n",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "cart",
+                "add",
+                "4"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "1"
+                },
+                {
+                  "key": "quantity",
+                  "value": "3\n"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Update Cart Quantity",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/cart/update/1?userId=1&quantity=2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "cart",
+                "update",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "1"
+                },
+                {
+                  "key": "quantity",
+                  "value": "2"
+                }
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Remove From Cart",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/cart/remove/3?userId=1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "cart",
+                "remove",
+                "3"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "1"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -154,7 +433,25 @@
           "name": "view cart",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/cart",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "cart"
+              ]
+            }
           },
           "response": []
         }
@@ -166,8 +463,36 @@
         {
           "name": "Checkout (Place Order)",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"paymentMode\": \"COD\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/orders/checkout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "orders",
+                "checkout"
+              ]
+            }
           },
           "response": []
         },
@@ -175,7 +500,26 @@
           "name": "Order By ID",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/orders/8",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "orders",
+                "8"
+              ]
+            }
           },
           "response": []
         },
@@ -183,7 +527,25 @@
           "name": "Get All Order",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
           },
           "response": []
         },
@@ -191,7 +553,26 @@
           "name": "All Order(Admin)",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJpYXQiOjE3NzM0NzAxNTcsImV4cCI6MTc3MzU1NjU1N30.AQMMp0xx3KZ-QUMd2Z-QKE-hKdAjiyrQcEAYvUsheBM",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/orders/all",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "orders",
+                "all"
+              ]
+            }
           },
           "response": []
         }
@@ -203,8 +584,33 @@
         {
           "name": "Process Payment",
           "request": {
-            "method": "GET",
-            "header": []
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsImlhdCI6MTc3MzQ5NjAyMywiZXhwIjoxNzczNTgyNDIzfQ.mhH6pKQw1TJksfwMS3mEdZYUWSrN471NYHZCkQtpvf8",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/payments/9?paymentMode=CARD",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "payments",
+                "9"
+              ],
+              "query": [
+                {
+                  "key": "paymentMode",
+                  "value": "CARD"
+                }
+              ]
+            }
           },
           "response": []
         }

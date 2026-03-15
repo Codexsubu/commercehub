@@ -4,6 +4,7 @@ import com.incture.commercehub.dto.request.OrderRequest;
 import com.incture.commercehub.dto.response.OrderItemResponse;
 import com.incture.commercehub.dto.response.OrderResponse;
 import com.incture.commercehub.entity.*;
+import com.incture.commercehub.exception.InsufficientStockException;
 import com.incture.commercehub.exception.ResourceNotFoundException;
 import com.incture.commercehub.repository.CartItemRepository;
 import com.incture.commercehub.repository.CartRepository;
@@ -13,7 +14,10 @@ import com.incture.commercehub.repository.UserRepository;
 import com.incture.commercehub.service.EmailService;
 import com.incture.commercehub.service.OrderService;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +47,10 @@ public class OrderServiceImpl implements OrderService {
 	@Autowired
 	private EmailService emailService;
 
-	// ✅ Checkout
+	@Autowired
+	private ModelMapper modelMapper; // ← ADDED
+
+	// Checkout
 	@Override
 	@Transactional
 	public OrderResponse checkout(Long userId, OrderRequest request) {
@@ -83,14 +90,14 @@ public class OrderServiceImpl implements OrderService {
 			Product product = cartItem.getProduct();
 
 			if (product.getStock() < cartItem.getQuantity()) {
-				log.warn("Insufficient stock for product: {} | Available: {} | Requested: {}", product.getName(),
+				log.warn("Insufficient stock for product: {} | " + "Available: {} | Requested: {}", product.getName(),
 						product.getStock(), cartItem.getQuantity());
-				throw new ResourceNotFoundException("Insufficient stock for: " + product.getName());
+				throw new InsufficientStockException("Insufficient stock for: " + product.getName());
 			}
 
 			product.setStock(product.getStock() - cartItem.getQuantity());
 			productRepository.save(product);
-			log.debug("Stock updated for productId: {} | Remaining stock: {}", product.getId(), product.getStock());
+			log.debug("Stock updated for productId: {} | Remaining: {}", product.getId(), product.getStock());
 
 			OrderItem orderItem = new OrderItem();
 			orderItem.setOrder(savedOrder);
@@ -102,12 +109,12 @@ public class OrderServiceImpl implements OrderService {
 
 		orderRepository.save(savedOrder);
 
-		// ✅ Clear cart
+		// Clear cart
 		cartItemRepository.deleteByCartId(cart.getId());
 		cartRepository.updateTotalPrice(cart.getId(), 0.0);
 		log.info("Cart cleared for userId: {}", userId);
 
-		// ✅ Send email confirmation
+		// Send email confirmation
 		emailService.sendOrderConfirmation(user.getEmail(), savedOrder.getId(), savedOrder.getTotalAmount());
 		log.info("Order confirmation email sent to: {}", user.getEmail());
 
@@ -116,7 +123,7 @@ public class OrderServiceImpl implements OrderService {
 		return mapToOrderResponse(savedOrder);
 	}
 
-	// ✅ Get Order By ID
+	// Get Order By ID
 	@Override
 	public OrderResponse getOrderById(Long id) {
 		log.info("Fetching order with id: {}", id);
@@ -130,7 +137,7 @@ public class OrderServiceImpl implements OrderService {
 		return mapToOrderResponse(order);
 	}
 
-	// ✅ Get Orders By User
+	// Get Orders By User
 	@Override
 	public List<OrderResponse> getOrdersByUser(Long userId) {
 		log.info("Fetching all orders for userId: {}", userId);
@@ -142,20 +149,20 @@ public class OrderServiceImpl implements OrderService {
 		return orders;
 	}
 
-	// ✅ Get All Orders
+	// Get All Orders — PAGINATED
 	@Override
-	public List<OrderResponse> getAllOrders() {
-		log.info("Fetching all orders");
+	public Page<OrderResponse> getAllOrders(Pageable pageable) {
+		log.info("Fetching all orders - page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
 
-		List<OrderResponse> orders = orderRepository.findAll().stream().map(this::mapToOrderResponse)
-				.collect(Collectors.toList());
+		Page<OrderResponse> orders = orderRepository.findAll(pageable).map(this::mapToOrderResponse);
 
-		log.info("Total orders fetched: {}", orders.size());
+		log.info("Total orders fetched: {}", orders.getTotalElements());
 		return orders;
 	}
 
-	// ✅ Update Order Status
+	// Update Order Status
 	@Override
+	@Transactional
 	public OrderResponse updateOrderStatus(Long id, OrderStatus status) {
 		log.info("Updating status for orderId: {} to: {}", id, status);
 
@@ -164,39 +171,42 @@ public class OrderServiceImpl implements OrderService {
 			return new ResourceNotFoundException("Order not found with id: " + id);
 		});
 
+		// Restore stock if order is being CANCELLED
+		if (status == OrderStatus.CANCELLED && order.getOrderStatus() != OrderStatus.CANCELLED
+				&& order.getOrderStatus() != OrderStatus.DELIVERED) {
+
+			log.info("Cancellation detected — restoring stock for orderId: {}", id);
+
+			for (OrderItem item : order.getOrderItems()) {
+				Product product = item.getProduct();
+				int restoredStock = product.getStock() + item.getQuantity();
+				product.setStock(restoredStock);
+				productRepository.save(product);
+				log.info("Stock restored for productId: {} | " + "Restored: {} | New stock: {}", product.getId(),
+						item.getQuantity(), restoredStock);
+			}
+		}
+
 		order.setOrderStatus(status);
 		Order updatedOrder = orderRepository.save(order);
-		log.info("Order status updated successfully for orderId: {} | New status: {}", id, status);
+		log.info("Order status updated for orderId: {} | New status: {}", id, status);
 		return mapToOrderResponse(updatedOrder);
 	}
 
-	// ✅ Helper — Map Order to OrderResponse
+	// Helper — Map Order to OrderResponse
 	private OrderResponse mapToOrderResponse(Order order) {
 
-		List<OrderItemResponse> itemResponses = order.getOrderItems().stream().map(this::mapToOrderItemResponse)
-				.collect(Collectors.toList());
-
-		OrderResponse response = new OrderResponse();
-		response.setId(order.getId());
+		OrderResponse response = modelMapper.map(order, OrderResponse.class);
 		response.setUserId(order.getUser().getId());
+
+		List<OrderItemResponse> itemResponses = order.getOrderItems().stream().map(item -> {
+			OrderItemResponse r = modelMapper.map(item, OrderItemResponse.class);
+			r.setProductId(item.getProduct().getId());
+			r.setProductName(item.getProduct().getName());
+			return r;
+		}).collect(Collectors.toList());
+
 		response.setOrderItems(itemResponses);
-		response.setTotalAmount(order.getTotalAmount());
-		response.setOrderDate(order.getOrderDate());
-		response.setPaymentMode(order.getPaymentMode());
-		response.setPaymentStatus(order.getPaymentStatus());
-		response.setOrderStatus(order.getOrderStatus());
-		return response;
-	}
-
-	// ✅ Helper — Map OrderItem to OrderItemResponse
-	private OrderItemResponse mapToOrderItemResponse(OrderItem item) {
-
-		OrderItemResponse response = new OrderItemResponse();
-		response.setId(item.getId());
-		response.setProductId(item.getProduct().getId());
-		response.setProductName(item.getProduct().getName());
-		response.setQuantity(item.getQuantity());
-		response.setPrice(item.getPrice());
 		return response;
 	}
 }

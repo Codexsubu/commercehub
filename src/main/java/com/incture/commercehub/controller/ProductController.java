@@ -24,7 +24,7 @@ public class ProductController {
 	@Autowired
 	private ProductService productService;
 
-	// ✅ POST /api/products — ADMIN
+	//POST /api/products — ADMIN
 	@PostMapping
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody ProductRequest request) {
@@ -32,7 +32,7 @@ public class ProductController {
 		return new ResponseEntity<>(response, HttpStatus.CREATED);
 	}
 
-	// ✅ GET /api/products — PUBLIC
+	// GET /api/products — PUBLIC
 	// Supports:
 	// ?page=0&size=10&sortBy=price
 	// ?category=Electronics
@@ -59,14 +59,14 @@ public class ProductController {
 		return new ResponseEntity<>(productService.getAllProducts(pageable), HttpStatus.OK);
 	}
 
-	// ✅ GET /api/products/{id} — PUBLIC
+	// GET /api/products/{id} — PUBLIC
 	@GetMapping("/{id}")
 	public ResponseEntity<ProductResponse> getProductById(@PathVariable Long id) {
 		ProductResponse response = productService.getProductById(id);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	// ✅ PUT /api/products/{id} — ADMIN
+	// PUT /api/products/{id} — ADMIN
 	@PutMapping("/{id}")
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<ProductResponse> updateProduct(@PathVariable Long id,
@@ -75,7 +75,7 @@ public class ProductController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	// ✅ DELETE /api/products/{id} — ADMIN
+	// DELETE /api/products/{id} — ADMIN
 	@DeleteMapping("/{id}")
 	@PreAuthorize("hasRole('ADMIN')")
 	public ResponseEntity<String> deleteProduct(@PathVariable Long id) {

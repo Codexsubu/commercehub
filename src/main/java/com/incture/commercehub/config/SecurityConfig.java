@@ -28,13 +28,13 @@ public class SecurityConfig {
 	@Autowired
 	private CustomUserDetailsService userDetailsService;
 
-	// ✅ Security Filter Chain
+	// Security Filter Chain
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 		http.csrf(csrf -> csrf.disable()).authorizeHttpRequests(auth -> auth
 
-				// ✅ Public endpoints
+				// Public endpoints
 				.requestMatchers("/api/users/register", "/api/users/login", "/swagger-ui.html", // ← Add
 						"/swagger-ui/**", // ← Add
 						"/api-docs/**", // ← Add

@@ -27,7 +27,7 @@ public class CartController {
 	@Autowired
 	private UserRepository userRepository;
 
-	// ✅ Get current user ID from JWT token
+	//Get current user ID from JWT token
 	private Long getCurrentUserId() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		String email = auth.getName();
@@ -36,7 +36,7 @@ public class CartController {
 		return user.getId();
 	}
 
-	// ✅ POST /api/cart/add/{productId}?quantity=2
+	// POST /api/cart/add/{productId}?quantity=2
 	@PostMapping("/add/{productId}")
 	public ResponseEntity<CartResponse> addToCart(@PathVariable Long productId,
 			@RequestParam(defaultValue = "1") Integer quantity) {
@@ -46,7 +46,7 @@ public class CartController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	// ✅ PUT /api/cart/update/{productId}?quantity=3
+	// PUT /api/cart/update/{productId}?quantity=3
 	@PutMapping("/update/{productId}")
 	public ResponseEntity<CartResponse> updateCart(@PathVariable Long productId, @RequestParam Integer quantity) {
 
@@ -55,7 +55,7 @@ public class CartController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	// ✅ DELETE /api/cart/remove/{productId}
+	//DELETE /api/cart/remove/{productId}
 	@DeleteMapping("/remove/{productId}")
 	public ResponseEntity<CartResponse> removeFromCart(@PathVariable Long productId) {
 
@@ -64,7 +64,7 @@ public class CartController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	// ✅ GET /api/cart
+	// GET /api/cart
 	@GetMapping
 	public ResponseEntity<CartResponse> getCart() {
 

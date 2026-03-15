@@ -18,7 +18,7 @@ public class PaymentController {
 	@Autowired
 	private PaymentService paymentService;
 
-	// ✅ POST /api/payments/{orderId}
+	// POST /api/payments/{orderId}
 	@PostMapping("/{orderId}")
 	public ResponseEntity<OrderResponse> processPayment(@PathVariable Long orderId, @RequestParam String paymentMode) {
 

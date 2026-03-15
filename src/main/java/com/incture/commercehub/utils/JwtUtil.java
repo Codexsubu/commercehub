@@ -22,13 +22,13 @@ public class JwtUtil {
     @Value("${app.jwt.expiration}")
     private long expiration;
 
-    // ✅ Generate Token
+    // Generate Token
     public String generateToken(String email) {
         Map<String, Object> claims = new HashMap<>();
         return createToken(claims, email);
     }
 
-    // ✅ Create Token
+    // Create Token
     private String createToken(Map<String, Object> claims, 
                                 String subject) {
         return Jwts.builder()
@@ -41,30 +41,30 @@ public class JwtUtil {
                 .compact();
     }
 
-    // ✅ Get Signing Key
+    // Get Signing Key
     private Key getSignKey() {
         byte[] keyBytes = secret.getBytes();
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    // ✅ Extract Email from Token
+    // Extract Email from Token
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    // ✅ Extract Expiration from Token
+    //Extract Expiration from Token
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    // ✅ Extract Any Claim
+    // Extract Any Claim
     public <T> T extractClaim(String token, 
                                Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    // ✅ Extract All Claims
+    // Extract All Claims
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())
@@ -73,12 +73,12 @@ public class JwtUtil {
                 .getBody();
     }
 
-    // ✅ Check if Token Expired
+    // Check if Token Expired
     private Boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
 
-    // ✅ Validate Token
+    // Validate Token
     public Boolean validateToken(String token, String email) {
         final String extractedEmail = extractEmail(token);
         return (extractedEmail.equals(email) && !isTokenExpired(token));

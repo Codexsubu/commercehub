@@ -1,6 +1,7 @@
 package com.incture.commercehub.entity;
 
-public enum PaymentStatus {  // ✅ enum
+//Fixed  roles
+public enum PaymentStatus {  
     PENDING,
     SUCCESS,
     FAILED

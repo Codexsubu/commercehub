@@ -13,12 +13,13 @@ import com.incture.commercehub.repository.UserRepository;
 import com.incture.commercehub.service.UserService;
 import com.incture.commercehub.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,156 +27,122 @@ import java.util.stream.Collectors;
 @Service
 public class UserServiceImpl implements UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+	@Autowired
+	private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JwtUtil jwtUtil;
+	@Autowired
+	private JwtUtil jwtUtil;
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
+	@Autowired
+	private AuthenticationManager authenticationManager;
 
-    // ✅ Register
-    @Override
-    public UserResponse register(RegisterRequest request) {
-        log.info("Registering new user with email: {}", request.getEmail());
+	@Autowired
+	private ModelMapper modelMapper; // ← ADDED
 
-        // Check if email already exists
-        if (userRepository.existsByEmail(request.getEmail())) {
-            log.warn("Registration failed - Email already registered: {}", request.getEmail());
-            throw new DuplicateResourceException(
-                "Email already registered: " + request.getEmail());
-        }
+	// Register User
+	@Override
+	public UserResponse register(RegisterRequest request) {
+		log.info("Registering new user with email: {}", request.getEmail());
 
-        // Create new user
-        User user = new User();
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(Role.CUSTOMER);
+		if (userRepository.existsByEmail(request.getEmail())) {
+			log.warn("Registration failed - Email already registered: {}", request.getEmail());
+			throw new DuplicateResourceException("Email already registered: " + request.getEmail());
+		}
 
-        // Save to DB
-        User savedUser = userRepository.save(user);
-        log.info("User registered successfully with id: {}", savedUser.getId());
+		User user = new User();
+		user.setName(request.getName());
+		user.setEmail(request.getEmail());
+		user.setPassword(passwordEncoder.encode(request.getPassword()));
+		user.setRole(Role.CUSTOMER);
 
-        return mapToUserResponse(savedUser);
-    }
+		User savedUser = userRepository.save(user);
+		log.info("User registered successfully with id: {}", savedUser.getId());
 
-    // ✅ Login
-    @Override
-    public AuthResponse login(LoginRequest request) {
-        log.info("Login attempt for email: {}", request.getEmail());
+		return modelMapper.map(savedUser, UserResponse.class);
+	}
 
-        // Authenticate user
-        Authentication authentication = authenticationManager
-                .authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
-                    )
-                );
+	// Login
+	@Override
+	public AuthResponse login(LoginRequest request) {
+		log.info("Login attempt for email: {}", request.getEmail());
 
-        // Generate JWT token
-        String token = jwtUtil.generateToken(request.getEmail());
+		authenticationManager
+				.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
-        // Get user details
-        User user = userRepository
-                .findByEmail(request.getEmail())
-                .orElseThrow(() -> {
-                    log.error("User not found during login for email: {}", request.getEmail());
-                    return new ResourceNotFoundException("User not found");
-                });
+		String token = jwtUtil.generateToken(request.getEmail());
 
-        log.info("User logged in successfully: {}", request.getEmail());
+		User user = userRepository.findByEmail(request.getEmail()).orElseThrow(() -> {
+			log.error("User not found during login for email: {}", request.getEmail());
+			return new ResourceNotFoundException("User not found");
+		});
 
-        return new AuthResponse(
-                token,
-                user.getEmail(),
-                user.getRole().name()
-        );
-    }
+		log.info("User logged in successfully: {}", request.getEmail());
+		return new AuthResponse(token, user.getEmail(), user.getRole().name());
+	}
 
-    // ✅ Get User By ID
-    @Override
-    public UserResponse getUserById(Long id) {
-        log.info("Fetching user with id: {}", id);
+	// Get User By ID
+	@Override
+	public UserResponse getUserById(Long id) {
+		log.info("Fetching user with id: {}", id);
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("User not found with id: {}", id);
-                    return new ResourceNotFoundException(
-                            "User not found with id: " + id);
-                });
+		User user = userRepository.findById(id).orElseThrow(() -> {
+			log.error("User not found with id: {}", id);
+			return new ResourceNotFoundException("User not found with id: " + id);
+		});
 
-        log.info("User fetched successfully with id: {}", id);
-        return mapToUserResponse(user);
-    }
+		log.info("User fetched successfully with id: {}", id);
+		return modelMapper.map(user, UserResponse.class);
+	}
 
-    // ✅ Get All Users
-    @Override
-    public List<UserResponse> getAllUsers() {
-        log.info("Fetching all users");
+	// Get All Users
+	@Override
+	public List<UserResponse> getAllUsers() {
+		log.info("Fetching all users");
 
-        List<UserResponse> users = userRepository.findAll()
-                .stream()
-                .map(this::mapToUserResponse)
-                .collect(Collectors.toList());
+		List<UserResponse> users = userRepository.findAll().stream()
+				.map(user -> modelMapper.map(user, UserResponse.class)).collect(Collectors.toList());
 
-        log.info("Total users fetched: {}", users.size());
-        return users;
-    }
+		log.info("Total users fetched: {}", users.size());
+		return users;
+	}
 
-    // ✅ Update User
-    @Override
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
-        log.info("Updating user with id: {}", id);
+	// Update User
+	@Override
+	public UserResponse updateUser(Long id, UpdateUserRequest request) {
+		log.info("Updating user with id: {}", id);
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("User not found with id: {}", id);
-                    return new ResourceNotFoundException(
-                            "User not found with id: " + id);
-                });
+		User user = userRepository.findById(id).orElseThrow(() -> {
+			log.error("User not found with id: {}", id);
+			return new ResourceNotFoundException("User not found with id: " + id);
+		});
 
-        if (request.getName() != null) {
-            user.setName(request.getName());
-        }
+		if (request.getName() != null) {
+			user.setName(request.getName());
+		}
 
-        if (request.getPassword() != null) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
+		if (request.getPassword() != null) {
+			user.setPassword(passwordEncoder.encode(request.getPassword()));
+		}
 
-        User updatedUser = userRepository.save(user);
-        log.info("User updated successfully with id: {}", id);
-        return mapToUserResponse(updatedUser);
-    }
+		User updatedUser = userRepository.save(user);
+		log.info("User updated successfully with id: {}", id);
+		return modelMapper.map(updatedUser, UserResponse.class);
+	}
 
-    // ✅ Delete User
-    @Override
-    public void deleteUser(Long id) {
-        log.info("Deleting user with id: {}", id);
+	// Delete User
+	@Override
+	public void deleteUser(Long id) {
+		log.info("Deleting user with id: {}", id);
 
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.error("User not found with id: {}", id);
-                    return new ResourceNotFoundException(
-                            "User not found with id: " + id);
-                });
+		User user = userRepository.findById(id).orElseThrow(() -> {
+			log.error("User not found with id: {}", id);
+			return new ResourceNotFoundException("User not found with id: " + id);
+		});
 
-        userRepository.delete(user);
-        log.info("User deleted successfully with id: {}", id);
-    }
-
-    // ✅ Helper — Map User to UserResponse
-    private UserResponse mapToUserResponse(User user) {
-        UserResponse response = new UserResponse();
-        response.setId(user.getId());
-        response.setName(user.getName());
-        response.setEmail(user.getEmail());
-        response.setRole(user.getRole());
-        return response;
-    }
+		userRepository.delete(user);
+		log.info("User deleted successfully with id: {}", id);
+	}
 }
